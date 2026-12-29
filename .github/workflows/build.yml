@@ -1,0 +1,37 @@
+name: Build Windows preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Program.cs"
+      - "KhanhAutoWin.csproj"
+      - ".github/workflows/build.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Publish standalone Windows x64 preview
+        shell: pwsh
+        run: |
+          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path publish/KhanhAutoWin.exe)) { throw "EXE missing" }
+          $hash = (Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256).Hash
+          "$hash  KhanhAutoWin.exe" | Set-Content publish/SHA256.txt -Encoding ascii
+      - name: Upload unsigned test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KhanhAutoWin-preview-win-x64
+          path: |
+            publish/KhanhAutoWin.exe
+            publish/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14
