@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "Program.cs"
+      - "Rescue3.cs"
       - "KhanhAutoWin.csproj"
       - ".github/workflows/build.yml"
 permissions:
@@ -14,32 +15,36 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "10.0.x"
-      - name: Publish standalone Windows x64 preview
+      - name: Build standalone Windows x64 preview
         shell: pwsh
         run: |
           dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path publish/KhanhAutoWin.exe)) { throw "EXE missing" }
-      - name: Run non-destructive fixture self-test
+      - name: Run PRO 2.0 and PRO 3.0 non-destructive fixture tests
         shell: pwsh
+        timeout-minutes: 3
         run: |
           $exe = (Resolve-Path publish/KhanhAutoWin.exe).Path
           $test = Start-Process -FilePath $exe -ArgumentList '--self-test' -PassThru -Wait
           if ($test.ExitCode -ne 0) { throw "Fixture self-test failed with exit code $($test.ExitCode)" }
-          Write-Host "Fixture self-test passed: URL restrictions, SHA-256, file copy, no-overwrite, traversal rejection, manifest and tamper detection."
-      - name: Compute checksum
+          Write-Host "PASS: PRO 2.0 file/manifest tests; PRO 3.0 signer and hash validation, backup target checks, command argument guards, update host URL and generated fixture data."
+          Write-Host "No actual Windows setup, disk formatting, DISM capture/apply, or full system backup executed."
+      - name: Compute EXE checksum
         shell: pwsh
         run: |
           $hash = (Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256).Hash
           "$hash  KhanhAutoWin.exe" | Set-Content publish/SHA256.txt -Encoding ascii
-      - name: Upload unsigned test artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload unsigned preview artifact
+        uses: actions/upload-artifact@v6
         with:
-          name: KhanhAutoWin-PRO-2.0-preview-win-x64
+          name: KhanhAutoWin-PRO-3.0-preview-win-x64
           path: |
             publish/KhanhAutoWin.exe
             publish/SHA256.txt
