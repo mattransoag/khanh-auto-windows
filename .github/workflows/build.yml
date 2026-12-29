@@ -1,13 +1,16 @@
-name: Build Windows PRO 4.1 preview
+name: Build Windows PRO 5.0 Technician preview
 on:
   workflow_dispatch:
+    inputs:
+      vhd_integration:
+        description: "Run real operations only on new disposable VHDX on GitHub-hosted runner"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
-      - "Program.cs"
-      - "Rescue3.cs"
-      - "AllInOne4.cs"
-      - "IsoVault41.cs"
+      - "*.cs"
+      - "KawLab5.ps1"
       - "KhanhAutoWin.csproj"
       - ".github/workflows/build.yml"
 permissions:
@@ -18,7 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
@@ -26,30 +29,43 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "10.0.x"
-      - name: Publish standalone PRO 4.1 Windows x64 preview
+      - name: Parse embedded PowerShell without executing disk commands
         shell: pwsh
         run: |
-          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:StartupObject=Pro41Entry -p:Version=4.1.0-preview -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path KawLab5.ps1),[ref]$tokens,[ref]$errors) | Out-Null
+          if($errors.Count -gt 0){$errors | Format-List; throw "Invalid PowerShell syntax"}
+      - name: Publish standalone PRO 5.0 Windows x64 preview
+        shell: pwsh
+        run: |
+          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (-not (Test-Path publish/KhanhAutoWin.exe)) { throw "EXE missing" }
-      - name: Run all four non-destructive fixture suites
+      - name: Five fixture suites (no real operations)
         shell: pwsh
-        timeout-minutes: 3
+        timeout-minutes: 4
         run: |
-          $exe = (Resolve-Path publish/KhanhAutoWin.exe).Path
-          $test = Start-Process -FilePath $exe -ArgumentList '--self-test' -PassThru -Wait
-          if ($test.ExitCode -ne 0) { throw "Fixture self-test failed with exit code $($test.ExitCode)" }
-          Write-Host "PRO 2.0, 3.0, 4.0 and 4.1 fixture suites passed. No live ISO download or disk operations."
+          $exe=(Resolve-Path publish/KhanhAutoWin.exe).Path
+          $t=Start-Process $exe -ArgumentList '--self-test' -Wait -PassThru
+          if($t.ExitCode -ne 0){throw "Fixture self-test failed"}
+      - name: Optional hosted-runner VHDX integration only
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.vhd_integration }}
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $exe=(Resolve-Path publish/KhanhAutoWin.exe).Path
+          $t=Start-Process $exe -ArgumentList '--lab-integration-test' -Wait -PassThru
+          if($t.ExitCode -ne 0){throw "Disposable VHD integration failed"}
       - name: SHA-256
         shell: pwsh
         run: |
-          $hash = (Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hash=(Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  KhanhAutoWin.exe" | Set-Content -Encoding ascii publish/SHA256.txt
       - uses: actions/upload-artifact@v6
         with:
-          name: KhanhAutoWin-PRO-4.1-preview-win-x64
+          name: KhanhAutoWin-PRO-5.0-preview-win-x64
           path: |
             publish/KhanhAutoWin.exe
             publish/SHA256.txt
+            Build-WinPE-ISO.cmd
           retention-days: 14
           if-no-files-found: error
