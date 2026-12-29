@@ -22,11 +22,11 @@ internal static class Program
     {
         if (args.Length==1 && args[0]=="--self-test")
         {
-            try { ProDashboard.SelfTestAsync().GetAwaiter().GetResult(); return 0; }
+            try { ProDashboard.SelfTestAsync().GetAwaiter().GetResult(); RescueDashboard.SelfTestAsync().GetAwaiter().GetResult(); return 0; }
             catch { return 1; }
         }
         ApplicationConfiguration.Initialize();
-        Application.Run(new ProDashboard());
+        Application.Run(new RescueDashboard());
         return 0;
     }
 }
