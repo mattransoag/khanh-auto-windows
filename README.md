@@ -1,38 +1,34 @@
-# KHANH AUTO WINDOWS PRO 3.0 — Rescue & Deployment
+# KHANH AUTO WINDOWS PRO 4.0 — ALL IN ONE
 
-Ứng dụng Windows x64 hỗ trợ chuẩn bị cài lại Windows, sao lưu, phục hồi thử nghiệm, chẩn đoán và hỗ trợ kỹ thuật. Phiên bản **3.0.0-preview**, giao diện tiếng Việt.
+Bản **4.0.0-preview** tiếng Việt cho Windows x64, phát triển từ PRO 3.0. Đây là bản thử nghiệm, không phải trình cài/ghost 1-click đã được kiểm chứng phục hồi.
 
-- [Trang giới thiệu và mô phỏng](https://mattransoag.github.io/khanh-auto-windows/)
-- [Tải gói desktop PRO 3.0 (GitHub Actions, 45.1 MB)](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52544745674#artifacts)
-- [Mã nguồn PRO 2.0 bảo toàn](https://github.com/mattransoag/khanh-auto-windows/tree/release/2.0-preview)
-- [Gói PRO 2.0 đã build](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52542628899#artifacts)
+- [Website 4.0 và phòng thử chia ổ](https://mattransoag.github.io/khanh-auto-windows/)
+- [GitHub Actions #10: gói EXE PRO 4.0, 45.1 MB, build và self-test thành công](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52549760413#artifacts)
+- [Mã nguồn PRO 3.0 được bảo toàn](https://github.com/mattransoag/khanh-auto-windows/tree/release/3.0-preview) · [Gói 3.0](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52544745674#artifacts)
+- [Mã nguồn PRO 2.0](https://github.com/mattransoag/khanh-auto-windows/tree/release/2.0-preview)
 
-## Các nhóm chức năng
+## Chức năng 4.0
 
-| Nhóm | Khả năng / giới hạn |
+| Nhóm | Phạm vi thực tế |
 |---|---|
-| ISO Windows | Tải từ URL Microsoft do người dùng cung cấp; đối chiếu SHA-256 từ nguồn đáng tin cậy. |
-| Chuẩn bị cài lại Windows | Mount ISO đã kiểm tra ở chế độ chỉ đọc; kiểm tra chữ ký Microsoft của setup.exe; chỉ mở Explorer theo lựa chọn. Không tự chạy Setup. |
-| Sao lưu dữ liệu | Chọn dữ liệu Desktop, Documents và thư mục khác; sao lưu sang ổ vật lý riêng; kiểm tra manifest; phục hồi vào thư mục mới. |
-| Ảnh hệ thống | WBAdmin/VSS, yêu cầu quản trị, ổ đích NTFS vật lý riêng và trống; xác nhận rõ trước khi chạy. |
-| Ghost/WIM | Chụp phân vùng Windows offline chỉ đọc sang ổ riêng; kiểm tra WIM và SHA-256; thử bung vào thư mục mới trên ổ không hệ thống. Không ghi EFI, BCD hoặc phân vùng. |
-| WinPE/WinRE | Danh sách kiểm tra, hướng dẫn chính thức và xuất kế hoạch; chưa tự tạo USB/WinPE hoặc tự khởi động. |
-| Driver và phần mềm | Chẩn đoán và xuất driver; danh mục Office, Chrome, UniKey, 7-Zip và Windows Update từ nguồn chính thức; không tự cài. |
-| Hỗ trợ kỹ thuật | DISM CheckHealth, SFC verifyonly, WinRE, mạng, máy in, máy scan, dịch vụ thẻ thông minh và số lượng chứng thư; không thu thập khóa/PIN. |
-| Cập nhật | Kiểm tra build thành công trên GitHub; chỉ mở trang artifact, không tự thay thế EXE. |
+| Quản lý phân vùng LAB | Tạo, chia, gộp NTFS liền kề (bên phải rỗng), thay đổi kích thước, xóa, định dạng NTFS/FAT32/exFAT **chỉ trên mô hình in-memory**. GPT/MBR, giới hạn dung lượng, khóa hệ thống/Recovery mẫu và kiểm tra vùng trống liên tục. Không truy cập đĩa thật. |
+| Ổ đĩa thật | Truy vấn Get-Disk, Get-Partition, Get-Volume chỉ đọc, nhận diện GPT/MBR, đĩa hệ thống/boot, bus type, dung lượng và sức khỏe. Có thể mở Disk Management gốc của Windows theo xác nhận, chỉ thử trên VM; ứng dụng không thực thi thao tác ghi. |
+| SMART / reliability | Get-PhysicalDisk và Get-StorageReliabilityCounter nếu được thiết bị hỗ trợ; không có số đo không đồng nghĩa tốt. Không hiển thị serial/khóa bí mật. |
+| Cấu hình | CPU, RAM, BIOS/UEFI, TPM và Secure Boot nếu hỗ trợ. Không tự chứng nhận tương thích Windows 11. |
+| Cài lại / SSD / WinPE | Checklist có thể xuất ra tệp mới; hướng dẫn nguồn Microsoft và các bước sao lưu, khôi phục. Chưa triển khai clone SSD, sửa EFI/BCD, tự tạo WinPE hoặc tự chạy Setup. |
+| ISO và backup | Giữ nguyên PRO 3.0: URL Microsoft và SHA-256 do người dùng cung cấp, mount ISO chỉ đọc, xác minh chữ ký Setup, sao lưu tệp sang đĩa vật lý riêng, WBAdmin/VSS có xác nhận. |
+| Ghost/WIM | PRO 3.0 chụp volume Windows offline chỉ đọc và thử bung WIM vào thư mục riêng. Không phải phục hồi Windows khởi động được. |
+| Driver, MTTQ | PRO 3.0 chẩn đoán và xuất driver, máy in, scan, mạng, dịch vụ ký số; danh mục Office/Chrome/UniKey/7-Zip và nguồn chính hãng. Không tự cài hoặc kích hoạt. |
+| Báo cáo và cập nhật | Xuất báo cáo/checklist/sơ đồ LAB cục bộ, tệp mới không ghi đè; liên kết build GitHub, không tự thay EXE. |
 
-## Dùng thử an toàn
+## Kiểm thử và sử dụng
 
-1. Mở trang giới thiệu để chạy mô phỏng (không đụng tới máy).
-2. Tại trang Actions, đăng nhập GitHub nếu cần, tải artifact **KhanhAutoWin-PRO-3.0-preview-win-x64**; giải nén. Kiểm tra SHA-256 file EXE theo file checksum kèm theo.
-3. Thử trước trên máy ảo Windows x64, có snapshot và ổ dữ liệu thử nghiệm riêng. Không chạy chế độ quản trị hay thao tác sao lưu/ảnh hệ thống trên máy làm việc trước khi kiểm chứng.
-4. Bản preview chưa có chữ ký số nhà phát hành. Không tắt SmartScreen/Defender để chạy chương trình.
+GitHub Actions #10: **Success**, artifact `KhanhAutoWin-PRO-4.0-preview-win-x64` (45.1 MB), checksum EXE kèm theo, lưu 14 ngày. Workflow .NET 10 Windows x64 kiểm thử 3 bộ fixture 2.0, 3.0, 4.0 trước khi đóng gói. Kiểm thử 4.0 chạy mô hình bộ nhớ: vùng trống, giới hạn MBR, tạo/chia/gộp/resize/format/xóa mẫu, chặn thao tác với phân vùng khóa, sai dung lượng, phân vùng liền kề, hệ tệp không hỗ trợ. CI không gọi các tác vụ Setup, WBAdmin, DISM, SMART hay Disk Management thực tế. Vẫn có cảnh báo biên dịch kế thừa ở tên phương thức RescueDashboard.Parent trùng Control.Parent.
 
-## Kiểm thử
-
-GitHub Actions build .NET 10 Windows x64 self-contained; chạy hai bộ self-test PRO 2.0 và 3.0, kiểm tra điều kiện đường dẫn/ổ đĩa, SHA-256, đối số, URL, fixture tạo riêng và các rào chắn logic. Run #8: **Success**. Artifact lưu 14 ngày theo workflow. Có cảnh báo biên dịch tên phương thức Parent trùng tên thuộc tính Control.Parent; build vẫn thành công.
-
-Self-test không gọi Setup, WBAdmin, DISM capture/apply, format, thay đổi BCD hay khởi động lại. Chưa có kiểm thử tích hợp tạo và phục hồi ảnh hệ thống trong máy ảo; không coi đây là bản đã chứng nhận phục hồi Windows hoàn chỉnh. Không có thao tác cài Windows, format hoặc chỉnh phân vùng trên máy thật trong quá trình phát triển.
+1. Thử LAB trên website; không cần tải EXE.
+2. Nếu thử ứng dụng desktop, tải artifact đăng nhập GitHub nếu cần, giải nén, kiểm tra SHA-256 EXE theo SHA256.txt. Bản chưa ký số; không tắt Defender hoặc SmartScreen.
+3. Chỉ thử trên VM Windows x64 có snapshot và đĩa mẫu tách biệt. Chưa kiểm thử tích hợp thực tế truy vấn thiết bị, backup/restore hệ thống, GUI desktop trên Windows hoặc cài/boot Windows.
+4. Không tự format, cài Windows, thay đổi phân vùng, BCD/EFI hay reboot máy thật. Việc sử dụng Disk Management ngoài mô hình là thao tác riêng do kỹ thuật viên quyết định; bản preview không tự thực thi.
 
 ## Build từ mã nguồn
 
@@ -40,4 +36,4 @@ Self-test không gọi Setup, WBAdmin, DISM capture/apply, format, thay đổi B
 dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
 ```
 
-Mã nguồn 2.0 được bảo toàn ở nhánh release/2.0-preview; nhánh main là 3.0 preview. Chỉ sử dụng Windows/phần mềm có giấy phép phù hợp.
+Chỉ sử dụng phần mềm có giấy phép hợp lệ. Nhánh main dùng điểm khởi động Pro4Entry; mã nguồn 2.0/3.0 không bị xóa. Tài liệu chính thức: [Windows PE](https://learn.microsoft.com/windows-hardware/manufacture/desktop/winpe-intro), [Storage reliability](https://learn.microsoft.com/powershell/module/storage/get-storagereliabilitycounter), [Windows 11 specifications](https://www.microsoft.com/windows/windows-11-specifications).
