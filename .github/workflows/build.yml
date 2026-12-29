@@ -1,4 +1,4 @@
-name: Build Windows preview
+name: Build Windows PRO 4.0 preview
 on:
   workflow_dispatch:
   push:
@@ -6,10 +6,14 @@ on:
     paths:
       - "Program.cs"
       - "Rescue3.cs"
+      - "AllInOne4.cs"
       - "KhanhAutoWin.csproj"
       - ".github/workflows/build.yml"
 permissions:
   contents: read
+concurrency:
+  group: khanh-auto-windows-preview-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: windows-latest
@@ -21,32 +25,30 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "10.0.x"
-      - name: Build standalone Windows x64 preview
+      - name: Publish standalone PRO 4.0 Windows x64 preview
         shell: pwsh
         run: |
-          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:StartupObject=Pro4Entry -p:Version=4.0.0-preview -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path publish/KhanhAutoWin.exe)) { throw "EXE missing" }
-      - name: Run PRO 2.0 and PRO 3.0 non-destructive fixture tests
+      - name: Run all three non-destructive fixture suites
         shell: pwsh
         timeout-minutes: 3
         run: |
           $exe = (Resolve-Path publish/KhanhAutoWin.exe).Path
           $test = Start-Process -FilePath $exe -ArgumentList '--self-test' -PassThru -Wait
           if ($test.ExitCode -ne 0) { throw "Fixture self-test failed with exit code $($test.ExitCode)" }
-          Write-Host "PASS: PRO 2.0 file/manifest tests; PRO 3.0 signer and hash validation, backup target checks, command argument guards, update host URL and generated fixture data."
-          Write-Host "No actual Windows setup, disk formatting, DISM capture/apply, or full system backup executed."
-      - name: Compute EXE checksum
+          Write-Host "PRO 2.0, 3.0 and 4.0 fixture suites passed. No real disk operations."
+      - name: SHA-256
         shell: pwsh
         run: |
-          $hash = (Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256).Hash
-          "$hash  KhanhAutoWin.exe" | Set-Content publish/SHA256.txt -Encoding ascii
-      - name: Upload unsigned preview artifact
-        uses: actions/upload-artifact@v6
+          $hash = (Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  KhanhAutoWin.exe" | Set-Content -Encoding ascii publish/SHA256.txt
+      - uses: actions/upload-artifact@v6
         with:
-          name: KhanhAutoWin-PRO-3.0-preview-win-x64
+          name: KhanhAutoWin-PRO-4.0-preview-win-x64
           path: |
             publish/KhanhAutoWin.exe
             publish/SHA256.txt
-          if-no-files-found: error
           retention-days: 14
+          if-no-files-found: error
