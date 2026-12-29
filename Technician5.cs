@@ -29,9 +29,50 @@ internal static class Pro5Entry
                 Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted") return 2;
             return Lab5.Integration().GetAwaiter().GetResult();
         }
-        ApplicationConfiguration.Initialize();
-        Application.Run(new Technician5());
-        return 0;
+        bool smoke = args.Length == 1 && args[0] == "--startup-smoke-test";
+        bool shown = false;
+        string? logPath = null;
+        try
+        {
+            try
+            {
+                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KhanhAutoWindows");
+                Directory.CreateDirectory(dir);
+                logPath = Path.Combine(dir, "startup.log");
+                File.WriteAllText(logPath, "PRO 5.0.1 startup " + DateTimeOffset.Now.ToString("O") + Environment.NewLine);
+            }
+            catch { logPath = null; }
+            WriteStartup(logPath, "Managed entry reached; process architecture: " + System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+            ApplicationConfiguration.Initialize();
+            using var window = new Technician5();
+            window.Shown += (_, _) =>
+            {
+                shown = true;
+                WriteStartup(logPath, "GUI_READY");
+                if (smoke) window.BeginInvoke(new Action(window.Close));
+            };
+            Application.Run(window);
+            if (smoke && !shown) { WriteStartup(logPath, "GUI never shown"); return 3; }
+            WriteStartup(logPath, "Exited normally");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            WriteStartup(logPath, ex.ToString());
+            if (!smoke)
+            {
+                try { MessageBox.Show("Khong khoi dong duoc PRO 5.0.1. " + ex.Message + Environment.NewLine +
+                    (logPath == null ? "Khong tao duoc nhat ky." : "Nhat ky: " + logPath), "Khanh Auto Windows", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+                catch { }
+            }
+            return 3;
+        }
+    }
+    private static void WriteStartup(string? path, string message)
+    {
+        if (path == null) return;
+        try { File.AppendAllText(path, message + Environment.NewLine); } catch { }
     }
 }
 
@@ -141,9 +182,9 @@ internal sealed class Technician5:Form
     private bool busy;private string? session;
     internal Technician5()
     {
-        Text="KHANH AUTO WINDOWS PRO 5.0 | TECHNICIAN EDITION — DEVELOPMENT PREVIEW";
+        Text="KHANH AUTO WINDOWS PRO 5.0.1 | TECHNICIAN EDITION — DEVELOPMENT PREVIEW";
         Size=new Size(1150,800);MinimumSize=new Size(850,650);StartPosition=FormStartPosition.CenterScreen;Font=new Font("Segoe UI",10);
-        var top=new Label{Text="  KHANH AUTO WINDOWS PRO 5.0\r\n  KỸ THUẬT VIÊN | ISO • VHD LAB • WIM • BOOT",Dock=DockStyle.Top,Height=80,BackColor=navy,ForeColor=Color.White,Font=new Font("Segoe UI",18,FontStyle.Bold)};
+        var top=new Label{Text="  KHANH AUTO WINDOWS PRO 5.0.1\r\n  KỸ THUẬT VIÊN | ISO • VHD LAB • WIM • BOOT",Dock=DockStyle.Top,Height=80,BackColor=navy,ForeColor=Color.White,Font=new Font("Segoe UI",18,FontStyle.Bold)};
         var bottom=new Label{Dock=DockStyle.Bottom,Height=48,Text="PREVIEW: thao tác ghi chỉ VHDX mới do app tạo, không ghi ổ vật lý; Setup chỉ tương tác sau xác minh và xác nhận. Không tự cài driver/Office.",Padding=new Padding(8)};
         Controls.Add(log);Controls.Add(tools);Controls.Add(bottom);Controls.Add(top);
         style.Items.AddRange(new object[]{"GPT","MBR"});style.SelectedIndex=0;fs.Items.AddRange(new object[]{"NTFS","FAT32","exFAT"});fs.SelectedIndex=0;
