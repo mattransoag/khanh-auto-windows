@@ -1,12 +1,14 @@
-# KHANH AUTO WINDOWS PRO 5.0 — TECHNICIAN (Preview)
+# KHANH AUTO WINDOWS PRO 5.0.1 — TECHNICIAN (Startup Fix Preview)
 
 Bản thử nghiệm Windows x64 dành cho kỹ thuật viên, giao diện tiếng Việt. Không tự cài driver hoặc Office. Không phải một bộ Windows ISO và không kèm Windows hay công cụ cấp phép.
 
 ## Tải và kiểm thử
 - [Website](https://mattransoag.github.io/khanh-auto-windows/)
-- [Build PRO 5.0 đã thành công / tải artifact](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52556793047#artifacts). Giải nén gói `KhanhAutoWin-PRO-5.0-preview-win-x64`, kiểm tra SHA256.txt với `Get-FileHash .\KhanhAutoWin.exe -Algorithm SHA256`. Artifact lưu 14 ngày, yêu cầu đăng nhập GitHub để tải nếu GitHub yêu cầu.
-- EXE tự chứa .NET 10, chưa ký số; chỉ dùng thử trong máy ảo Windows x64, sao lưu trước.
-- CI #14: biên dịch thành công, kiểm tra cú pháp PowerShell, 5 bộ fixture không thao tác ổ đĩa, xuất EXE và SHA-256. Cảnh báo biên dịch cũ tại Rescue3.cs (Parent che thuộc tính kế thừa). Kiểm thử VHDX tích hợp chỉ có tùy chọn workflow_dispatch; chưa xác minh kết quả chạy thực tế. Chưa xác nhận cài Windows, boot WinPE hoặc khôi phục Windows hoàn chỉnh.
+- [Tải 5.0.1 — gói đầy đủ thư viện, build #16 thành công](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52559193416#artifacts). Giải nén toàn bộ ZIP `KhanhAutoWin-PRO-5.0.1-startup-fix-win-x64-full` (49,1 MB) vào thư mục cục bộ. Không di chuyển EXE riêng khỏi các DLL. Đối chiếu SHA256.txt. Artifact lưu 14 ngày; đăng nhập GitHub để tải.
+- Mở KhanhAutoWin.exe. Gói tự chứa .NET 10 theo thư mục, tránh giải nén runtime từ EXE đơn. Không cần tự cài .NET; chưa ký số, dùng thử trong máy ảo Windows x64 trước.
+- Nếu không mở được, chạy KIEM-TRA-KHOI-DONG.cmd. Chỉ kiểm tra mở và tự đóng cửa sổ, không chạy Setup hoặc lệnh đĩa. Nhật ký ứng dụng trong %LOCALAPPDATA%/KhanhAutoWindows/startup.log. Nhật ký host ở đường dẫn được hiện trong CMD. Không tắt bảo mật; nhật ký có thể chứa đường dẫn cá nhân, chỉ chia sẻ lỗi cần thiết.
+- CI #16: biên dịch thành công, kiểm tra PowerShell, mở giao diện Technician thật và tự đóng (GUI_READY), 5 bộ fixture, manifest SHA-256 của tất cả file. Chưa xác minh trên máy người dùng. Tích hợp VHDX chỉ chạy khi chọn workflow_dispatch; chưa xác nhận ghi VHDX thực tế, cài Windows, boot WinPE hoặc khôi phục Windows hoàn chỉnh.
+- [Build PRO 5.0 cũ để tham chiếu](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52556793047#artifacts).
 
 ## Tính năng
 - **ISO Vault:** dùng nguồn tải Microsoft, URL ISO và SHA-256 được cung cấp bởi người dùng từ Microsoft, kiểm tra hash ISO.
