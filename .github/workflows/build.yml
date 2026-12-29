@@ -1,4 +1,4 @@
-name: Build Windows PRO 4.0 preview
+name: Build Windows PRO 4.1 preview
 on:
   workflow_dispatch:
   push:
@@ -7,6 +7,7 @@ on:
       - "Program.cs"
       - "Rescue3.cs"
       - "AllInOne4.cs"
+      - "IsoVault41.cs"
       - "KhanhAutoWin.csproj"
       - ".github/workflows/build.yml"
 permissions:
@@ -25,20 +26,20 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "10.0.x"
-      - name: Publish standalone PRO 4.0 Windows x64 preview
+      - name: Publish standalone PRO 4.1 Windows x64 preview
         shell: pwsh
         run: |
-          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:StartupObject=Pro4Entry -p:Version=4.0.0-preview -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:StartupObject=Pro41Entry -p:Version=4.1.0-preview -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path publish/KhanhAutoWin.exe)) { throw "EXE missing" }
-      - name: Run all three non-destructive fixture suites
+      - name: Run all four non-destructive fixture suites
         shell: pwsh
         timeout-minutes: 3
         run: |
           $exe = (Resolve-Path publish/KhanhAutoWin.exe).Path
           $test = Start-Process -FilePath $exe -ArgumentList '--self-test' -PassThru -Wait
           if ($test.ExitCode -ne 0) { throw "Fixture self-test failed with exit code $($test.ExitCode)" }
-          Write-Host "PRO 2.0, 3.0 and 4.0 fixture suites passed. No real disk operations."
+          Write-Host "PRO 2.0, 3.0, 4.0 and 4.1 fixture suites passed. No live ISO download or disk operations."
       - name: SHA-256
         shell: pwsh
         run: |
@@ -46,7 +47,7 @@ jobs:
           "$hash  KhanhAutoWin.exe" | Set-Content -Encoding ascii publish/SHA256.txt
       - uses: actions/upload-artifact@v6
         with:
-          name: KhanhAutoWin-PRO-4.0-preview-win-x64
+          name: KhanhAutoWin-PRO-4.1-preview-win-x64
           path: |
             publish/KhanhAutoWin.exe
             publish/SHA256.txt
