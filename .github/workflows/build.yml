@@ -1,4 +1,4 @@
-name: Build Windows PRO 5.0 Technician preview
+name: Build Windows PRO 5.0.1 startup fix
 on:
   workflow_dispatch:
     inputs:
@@ -35,11 +35,24 @@ jobs:
           $tokens=$null; $errors=$null
           [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path KawLab5.ps1),[ref]$tokens,[ref]$errors) | Out-Null
           if($errors.Count -gt 0){$errors | Format-List; throw "Invalid PowerShell syntax"}
-      - name: Publish standalone PRO 5.0 Windows x64 preview
+      - name: Publish full self-contained 5.0.1 Windows x64 folder (no bundle extraction)
         shell: pwsh
         run: |
-          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:Version=5.0.1-preview -p:PublishSingleFile=false -o publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach($file in 'KhanhAutoWin.exe','KhanhAutoWin.dll','KhanhAutoWin.runtimeconfig.json','KhanhAutoWin.deps.json','hostfxr.dll','coreclr.dll','System.Windows.Forms.dll') {
+            if (!(Test-Path (Join-Path publish $file))) { throw "Missing runtime file: $file" }
+          }
+      - name: Actual Technician GUI startup and automatic close (no disk operations)
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $exe=(Resolve-Path publish/KhanhAutoWin.exe).Path
+          $t=Start-Process $exe -ArgumentList '--startup-smoke-test' -Wait -PassThru
+          $log=Join-Path $env:LOCALAPPDATA 'KhanhAutoWindows/startup.log'
+          if(Test-Path $log){Get-Content $log}
+          if($t.ExitCode -ne 0){throw "GUI startup smoke failed, exit $($t.ExitCode)"}
+          if(!(Test-Path $log) -or !(Select-String -Path $log -Pattern '^GUI_READY$' -Quiet)){throw "GUI did not report Shown"}
       - name: Five fixture suites (no real operations)
         shell: pwsh
         timeout-minutes: 4
@@ -55,17 +68,37 @@ jobs:
           $exe=(Resolve-Path publish/KhanhAutoWin.exe).Path
           $t=Start-Process $exe -ArgumentList '--lab-integration-test' -Wait -PassThru
           if($t.ExitCode -ne 0){throw "Disposable VHD integration failed"}
-      - name: SHA-256
+      - name: Include offline startup diagnostic and WinPE helper
         shell: pwsh
         run: |
-          $hash=(Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  KhanhAutoWin.exe" | Set-Content -Encoding ascii publish/SHA256.txt
+          Copy-Item Build-WinPE-ISO.cmd publish/
+          @'
+          @echo off
+          setlocal
+          cd /d "%~dp0"
+          echo Checking startup only; no Windows setup or disk commands.
+          set "DOTNET_HOST_TRACE=1"
+          set "DOTNET_HOST_TRACEFILE=%TEMP%\KhanhAutoWindows-hosttrace.txt"
+          start "" /wait "%~dp0KhanhAutoWin.exe" --startup-smoke-test
+          set "RC=%ERRORLEVEL%"
+          echo Exit code: %RC%
+          echo App log: %LOCALAPPDATA%\KhanhAutoWindows\startup.log
+          echo Host log: %DOTNET_HOST_TRACEFILE%
+          echo Share only the error message if support is needed; logs may contain local paths.
+          pause
+          exit /b %RC%
+          '@ | Set-Content -Encoding ascii publish/KIEM-TRA-KHOI-DONG.cmd
+      - name: SHA-256 manifest of every packaged file
+        shell: pwsh
+        run: |
+          $root=(Resolve-Path publish).Path
+          Get-ChildItem $root -File -Recurse | Sort-Object FullName | ForEach-Object {
+            $relative=[IO.Path]::GetRelativePath($root,$_.FullName)
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $relative"
+          } | Set-Content -Encoding utf8 publish/SHA256.txt
       - uses: actions/upload-artifact@v6
         with:
-          name: KhanhAutoWin-PRO-5.0-preview-win-x64
-          path: |
-            publish/KhanhAutoWin.exe
-            publish/SHA256.txt
-            Build-WinPE-ISO.cmd
+          name: KhanhAutoWin-PRO-5.0.1-startup-fix-win-x64-full
+          path: publish/
           retention-days: 14
           if-no-files-found: error
