@@ -18,10 +18,16 @@ using System.Windows.Forms;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static int Main(string[] args)
     {
+        if (args.Length==1 && args[0]=="--self-test")
+        {
+            try { ProDashboard.SelfTestAsync().GetAwaiter().GetResult(); return 0; }
+            catch { return 1; }
+        }
         ApplicationConfiguration.Initialize();
         Application.Run(new ProDashboard());
+        return 0;
     }
 }
 
@@ -567,5 +573,30 @@ internal sealed class ProDashboard : Form
         var target=UniqueDirectory(parent,"KAW-WIM-TEST-INCOMPLETE");Write("Thư mục test: "+target);
         await RunDismAsync("/Apply-Image","/ImageFile:"+labWim,"/Index:1","/ApplyDir:"+target,"/CheckIntegrity","/Verify");
         var final=Path.Combine(parent,Path.GetFileName(target).Replace("INCOMPLETE-",""));Directory.Move(target,final);progress.Value=100;Write("DISM đã bung ảnh vào thư mục thử nghiệm: "+final+" — chưa phải khôi phục hệ điều hành.");
+    }
+
+    // CI self-test uses only new fixture files in a uniquely named temp folder.
+    // It does not access ISO servers, existing user files, or DISM.
+    internal static async Task SelfTestAsync()
+    {
+        if(!AllowedUri(new Uri("https://software.download.prss.microsoft.com/fixture.iso"))||
+           AllowedUri(new Uri("https://evil.example/fixture.iso"))||
+           AllowedUri(new Uri("https://download.microsoft.com.evil.example/fixture.iso"))||
+           AllowedUri(new Uri("http://download.microsoft.com/fixture.iso"))||
+           AllowedUri(new Uri("https://user@download.microsoft.com/fixture.iso"))||
+           ValidSha("invalid")) throw new InvalidOperationException("URL/hash validation test failed");
+        var root=UniqueDirectory(Path.GetTempPath(),"KAW-CI-FIXTURE");
+        var data=Path.Combine(root,"source");var dst=Path.Combine(root,"target");Directory.CreateDirectory(data);Directory.CreateDirectory(dst);
+        var input=Path.Combine(data,"sample.txt");await File.WriteAllBytesAsync(input,new byte[]{97,98,99});
+        var hash=await HashAsync(input,CancellationToken.None);
+        if(hash!="BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD")throw new InvalidOperationException("SHA-256 fixture mismatch");
+        var target=Under(dst,"sample.txt");var entry=await CopyAndVerify(input,target,"sample.txt",CancellationToken.None);
+        if(entry.Size!=3||entry.Sha256!=hash||WalkFiles(dst,CancellationToken.None).Count!=1)throw new InvalidOperationException("Copy verification failed");
+        bool rejected=false;try{_ = Under(dst,@"..\escape.txt");}catch(IOException){rejected=true;}if(!rejected)throw new InvalidOperationException("Path traversal not rejected");
+        rejected=false;try{await CopyAndVerify(input,target,"sample.txt",CancellationToken.None);}catch(IOException){rejected=true;}if(!rejected)throw new InvalidOperationException("Overwrite not rejected");
+        var manifest=new Manifest("KAW-Backup-2",DateTime.UtcNow.ToString("O"),new List<BackupItem>{entry});
+        var serialized=JsonSerializer.Serialize(manifest);var parsed=JsonSerializer.Deserialize<Manifest>(serialized);
+        if(parsed==null||parsed.Files.Count!=1||parsed.Files[0].Sha256!=hash)throw new InvalidOperationException("Manifest round trip failed");
+        await File.WriteAllBytesAsync(target,new byte[]{120});if(await HashAsync(target,CancellationToken.None)==hash)throw new InvalidOperationException("Tamper detection failed");
     }
 }
