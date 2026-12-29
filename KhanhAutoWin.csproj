@@ -6,7 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>KhanhAutoWin</AssemblyName>
-    <Version>3.0.0-preview</Version>
+    <StartupObject>Pro4Entry</StartupObject>
+    <Version>4.0.0-preview</Version>
     <ApplicationManifest></ApplicationManifest>
   </PropertyGroup>
 </Project>
