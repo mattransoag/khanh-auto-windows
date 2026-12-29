@@ -6,8 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>KhanhAutoWin</AssemblyName>
-    <StartupObject>Pro41Entry</StartupObject>
-    <Version>4.1.0-preview</Version>
-    <ApplicationManifest></ApplicationManifest>
+    <StartupObject>Pro5Entry</StartupObject>
+    <Version>5.0.0-preview</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="KawLab5.ps1" LogicalName="KawLab5.ps1" />
+  </ItemGroup>
 </Project>
