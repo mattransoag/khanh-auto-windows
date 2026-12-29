@@ -1,39 +1,52 @@
-# KHANH AUTO WINDOWS PRO — Preview 1.0
+# KHANH AUTO WINDOWS PRO — Preview 2.0
 
-Công cụ hỗ trợ chuẩn bị cài đặt Windows an toàn, giao diện tiếng Việt.
+Ứng dụng hỗ trợ kỹ thuật cài đặt, sao lưu và phục hồi Windows có kiểm soát. Giao diện tiếng Việt.
 
-- [Website demo](https://mattransoag.github.io/khanh-auto-windows/)
-- [Kết quả build Windows x64](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52540160720#artifacts)
+- [Website PRO 2.0](https://mattransoag.github.io/khanh-auto-windows/)
+- [Build và gói thử nghiệm PRO 2.0 x64](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52542628899#artifacts)
 - [GitHub Actions](https://github.com/mattransoag/khanh-auto-windows/actions)
+- [Lượt build 1.0 để tham khảo](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52540160720) (artifact có thời hạn)
 
-## Đã triển khai
+## Chức năng desktop PRO 2.0
 
-- Web: chọn hệ điều hành, chế độ dự kiến, checklist sao lưu, mô phỏng quy trình và xuất kế hoạch JSON.
-- Desktop C# WinForms: đọc thông tin OS, CPU, RAM, ổ đĩa, TPM/Secure Boot nếu có quyền; tính SHA-256 ISO theo tệp người dùng chọn; mở nguồn tải chính hãng; xuất báo cáo cục bộ.
-- Công cụ PowerShell chỉ đọc có thể tải từ website.
-- CI GitHub Actions: build standalone Windows x64 và tạo SHA256.txt. Lượt build đầu tiên thành công; có gói thử nghiệm (khoảng 45 MB, lưu 14 ngày).
+| Chức năng | Phạm vi |
+|---|---|
+| Chẩn đoán thiết bị | OS, CPU, RAM, ổ đĩa, TPM, Secure Boot nếu quyền cho phép |
+| Tải ISO | Dán URL tải ISO trực tiếp do Microsoft cung cấp và SHA-256 tương ứng; chọn tệp đích mới, tiến độ và nút hủy; kiểm tra máy chủ ở từng chuyển hướng; hash phải khớp trước khi đổi tên .iso |
+| Sao lưu thư mục | Chọn thư mục con, chọn đích trên đĩa vật lý khác và không chứa hệ thống; copy không ghi đè, SHA-256 từng tệp, kiểm tra lại nguồn và manifest |
+| Kiểm tra và khôi phục tệp | Đối chiếu manifest; chống đường dẫn thoát; tạo thư mục mới và kiểm tra từng tệp |
+| WIM lab | DISM đọc WIM; tạo ảnh thư mục thử KAW-LAB- trên đĩa khác hệ thống; bung ảnh do ứng dụng tạo trong chính phiên vào thư mục mới trên đĩa không chứa hệ thống |
+| Nhật ký | Xuất cục bộ theo lựa chọn của người dùng |
 
-## Gói thử nghiệm
+Website chỉ mô phỏng và lập kế hoạch, không truy cập ổ đĩa hoặc thực thi cài đặt.
 
-Mở Actions > Build Windows preview > lượt chạy thành công > Artifacts. Gói zip chứa KhanhAutoWin.exe và SHA256.txt. **EXE chưa được ký số, chưa kiểm thử chạy thực tế trên Windows. Chỉ thử trên máy ảo đã sao lưu/snapshot, không tắt cơ chế bảo mật hoặc bỏ qua cảnh báo.** Sau khi giải nén, đối chiếu SHA-256 với SHA256.txt. Kiểm tra hash chỉ giúp so sánh tính toàn vẹn, không thay thế chữ ký số.
+## Tải và thử nghiệm
 
-## Build từ mã nguồn
+Mở trang build 2.0 > **Artifacts** > **KhanhAutoWin-PRO-2.0-preview-win-x64** (gói khoảng 45 MB, lưu 14 ngày).
+Gói gồm KhanhAutoWin.exe và SHA256.txt. So sánh SHA-256 sau giải nén để kiểm tra tính toàn vẹn; hash không thay thế chữ ký số. EXE chưa ký số, chưa kiểm thử giao diện/luồng nghiệp vụ đầy đủ trên Windows thật. Chỉ thử trong máy ảo có snapshot và dữ liệu mẫu; không bỏ qua cảnh báo bảo mật.
 
-Yêu cầu Windows x64 và .NET SDK 10.
+Ví dụ quy trình an toàn:
+1. Dùng chức năng kiểm tra thiết bị.
+2. Chọn Windows trên [Microsoft](https://www.microsoft.com/software-download/windows11), sao chép URL ISO trực tiếp và SHA-256 công bố tương ứng. URL thay đổi hoặc hết hạn có thể bị từ chối; không dùng nguồn thứ ba.
+3. Dùng thư mục mẫu và hai đĩa ảo riêng để thử sao lưu. Mở lại từng tệp quan trọng và thử khôi phục sang thư mục mới. Thư mục INCOMPLETE hoặc tệp .partial không phải kết quả hợp lệ.
+4. Nếu thử DISM, dùng máy ảo đã snapshot, thư mục mẫu KAW-LAB-... và đĩa ảo ngoài hệ thống. Chức năng cần quản trị viên nhưng không tự nâng quyền. Chỉ bung WIM tạo trong cùng phiên, không định dạng hay tạo boot.
+
+## Build và kiểm thử tự động
+Ứng dụng Windows x64 dùng .NET SDK 10.
 
 ```powershell
 dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+$p = Start-Process -FilePath (Resolve-Path publish/KhanhAutoWin.exe).Path -ArgumentList '--self-test' -PassThru -Wait
+if ($p.ExitCode -ne 0) { throw 'Self-test failed' }
 Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256
 ```
 
-## Chưa triển khai
+CI #5: build và self-test thành công. Bài kiểm thử dùng tệp mẫu trong thư mục tạm: chặn host ngoài Microsoft, kiểm tra SHA-256, sao chép, chặn ghi đè/đường dẫn thoát, manifest và phát hiện sửa nội dung. Không chạy tải ISO nhiều GB, DISM thật, phân vùng hay kiểm thử phục hồi hệ điều hành.
 
-- Tự động tải ISO hoàn chỉnh, tự cài Windows, tạo/bung ghost WIM/WinPE.
-- Tự động sao lưu, cài driver/phần mềm hoặc chuyển đổi phân vùng.
-- Ký số EXE, kiểm thử Windows thật và phát hành Release chính thức.
+## Giới hạn quan trọng
+- Không tự chọn ISO/phiên bản từ Microsoft; người dùng cần chọn liên kết và checksum chính hãng.
+- Sao lưu tệp thường, **không phải** snapshot/backup hệ thống: không giữ ACL, tệp mã hóa EFS, junction, ứng dụng, thư mục rỗng hay partition boot. Có thể dừng nếu tệp bị khóa hoặc không xác định được đĩa vật lý.
+- WIM thử nghiệm là ảnh thư mục dữ liệu, không phải ghost Windows đầy đủ. Không format, không thay đổi BCD/boot, không cài Windows tự động, không bung vào phân vùng đang sử dụng.
+- Chưa phát hành Release chính thức hay ký số. Không dùng trên máy cơ quan/máy chứa dữ liệu thật nếu chưa đánh giá, kiểm thử và có bản sao lưu đã phục hồi thử.
 
-## Nguyên tắc an toàn
-
-Không có lệnh format, ghi phân vùng, tự khởi động lại hoặc vô hiệu hóa bảo mật. Không thu thập dữ liệu từ xa, không chứa bản Windows/Office không phép. Không sử dụng máy cơ quan để thử cài Windows. Cần kiểm thử khôi phục trên máy ảo, bản sao lưu ngoài ổ đích được kiểm tra, khóa BitLocker nếu có và xác nhận của người dùng trước khi bổ sung thao tác cài/thay đổi dữ liệu.
-
-Dự án độc lập, không liên kết chính thức với Microsoft.
+Microsoft hướng dẫn [tạo và áp dụng ảnh WIM](https://learn.microsoft.com/windows-hardware/manufacture/desktop/capture-and-apply-windows-using-a-single-wim) với môi trường WinPE và chuẩn bị phân vùng. Đó là giai đoạn tiếp theo, phải kiểm thử trong máy ảo và xác nhận đúng ổ đích. Dự án độc lập, không liên kết chính thức với Microsoft.
