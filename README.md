@@ -1,52 +1,43 @@
-# KHANH AUTO WINDOWS PRO — Preview 2.0
+# KHANH AUTO WINDOWS PRO 3.0 — Rescue & Deployment
 
-Ứng dụng hỗ trợ kỹ thuật cài đặt, sao lưu và phục hồi Windows có kiểm soát. Giao diện tiếng Việt.
+Ứng dụng Windows x64 hỗ trợ chuẩn bị cài lại Windows, sao lưu, phục hồi thử nghiệm, chẩn đoán và hỗ trợ kỹ thuật. Phiên bản **3.0.0-preview**, giao diện tiếng Việt.
 
-- [Website PRO 2.0](https://mattransoag.github.io/khanh-auto-windows/)
-- [Build và gói thử nghiệm PRO 2.0 x64](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52542628899#artifacts)
-- [GitHub Actions](https://github.com/mattransoag/khanh-auto-windows/actions)
-- [Lượt build 1.0 để tham khảo](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52540160720) (artifact có thời hạn)
+- [Trang giới thiệu và mô phỏng](https://mattransoag.github.io/khanh-auto-windows/)
+- [Tải gói desktop PRO 3.0 (GitHub Actions, 45.1 MB)](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52544745674#artifacts)
+- [Mã nguồn PRO 2.0 bảo toàn](https://github.com/mattransoag/khanh-auto-windows/tree/release/2.0-preview)
+- [Gói PRO 2.0 đã build](https://github.com/mattransoag/khanh-auto-windows/actions/runs/52542628899#artifacts)
 
-## Chức năng desktop PRO 2.0
+## Các nhóm chức năng
 
-| Chức năng | Phạm vi |
+| Nhóm | Khả năng / giới hạn |
 |---|---|
-| Chẩn đoán thiết bị | OS, CPU, RAM, ổ đĩa, TPM, Secure Boot nếu quyền cho phép |
-| Tải ISO | Dán URL tải ISO trực tiếp do Microsoft cung cấp và SHA-256 tương ứng; chọn tệp đích mới, tiến độ và nút hủy; kiểm tra máy chủ ở từng chuyển hướng; hash phải khớp trước khi đổi tên .iso |
-| Sao lưu thư mục | Chọn thư mục con, chọn đích trên đĩa vật lý khác và không chứa hệ thống; copy không ghi đè, SHA-256 từng tệp, kiểm tra lại nguồn và manifest |
-| Kiểm tra và khôi phục tệp | Đối chiếu manifest; chống đường dẫn thoát; tạo thư mục mới và kiểm tra từng tệp |
-| WIM lab | DISM đọc WIM; tạo ảnh thư mục thử KAW-LAB- trên đĩa khác hệ thống; bung ảnh do ứng dụng tạo trong chính phiên vào thư mục mới trên đĩa không chứa hệ thống |
-| Nhật ký | Xuất cục bộ theo lựa chọn của người dùng |
+| ISO Windows | Tải từ URL Microsoft do người dùng cung cấp; đối chiếu SHA-256 từ nguồn đáng tin cậy. |
+| Chuẩn bị cài lại Windows | Mount ISO đã kiểm tra ở chế độ chỉ đọc; kiểm tra chữ ký Microsoft của setup.exe; chỉ mở Explorer theo lựa chọn. Không tự chạy Setup. |
+| Sao lưu dữ liệu | Chọn dữ liệu Desktop, Documents và thư mục khác; sao lưu sang ổ vật lý riêng; kiểm tra manifest; phục hồi vào thư mục mới. |
+| Ảnh hệ thống | WBAdmin/VSS, yêu cầu quản trị, ổ đích NTFS vật lý riêng và trống; xác nhận rõ trước khi chạy. |
+| Ghost/WIM | Chụp phân vùng Windows offline chỉ đọc sang ổ riêng; kiểm tra WIM và SHA-256; thử bung vào thư mục mới trên ổ không hệ thống. Không ghi EFI, BCD hoặc phân vùng. |
+| WinPE/WinRE | Danh sách kiểm tra, hướng dẫn chính thức và xuất kế hoạch; chưa tự tạo USB/WinPE hoặc tự khởi động. |
+| Driver và phần mềm | Chẩn đoán và xuất driver; danh mục Office, Chrome, UniKey, 7-Zip và Windows Update từ nguồn chính thức; không tự cài. |
+| Hỗ trợ kỹ thuật | DISM CheckHealth, SFC verifyonly, WinRE, mạng, máy in, máy scan, dịch vụ thẻ thông minh và số lượng chứng thư; không thu thập khóa/PIN. |
+| Cập nhật | Kiểm tra build thành công trên GitHub; chỉ mở trang artifact, không tự thay thế EXE. |
 
-Website chỉ mô phỏng và lập kế hoạch, không truy cập ổ đĩa hoặc thực thi cài đặt.
+## Dùng thử an toàn
 
-## Tải và thử nghiệm
+1. Mở trang giới thiệu để chạy mô phỏng (không đụng tới máy).
+2. Tại trang Actions, đăng nhập GitHub nếu cần, tải artifact **KhanhAutoWin-PRO-3.0-preview-win-x64**; giải nén. Kiểm tra SHA-256 file EXE theo file checksum kèm theo.
+3. Thử trước trên máy ảo Windows x64, có snapshot và ổ dữ liệu thử nghiệm riêng. Không chạy chế độ quản trị hay thao tác sao lưu/ảnh hệ thống trên máy làm việc trước khi kiểm chứng.
+4. Bản preview chưa có chữ ký số nhà phát hành. Không tắt SmartScreen/Defender để chạy chương trình.
 
-Mở trang build 2.0 > **Artifacts** > **KhanhAutoWin-PRO-2.0-preview-win-x64** (gói khoảng 45 MB, lưu 14 ngày).
-Gói gồm KhanhAutoWin.exe và SHA256.txt. So sánh SHA-256 sau giải nén để kiểm tra tính toàn vẹn; hash không thay thế chữ ký số. EXE chưa ký số, chưa kiểm thử giao diện/luồng nghiệp vụ đầy đủ trên Windows thật. Chỉ thử trong máy ảo có snapshot và dữ liệu mẫu; không bỏ qua cảnh báo bảo mật.
+## Kiểm thử
 
-Ví dụ quy trình an toàn:
-1. Dùng chức năng kiểm tra thiết bị.
-2. Chọn Windows trên [Microsoft](https://www.microsoft.com/software-download/windows11), sao chép URL ISO trực tiếp và SHA-256 công bố tương ứng. URL thay đổi hoặc hết hạn có thể bị từ chối; không dùng nguồn thứ ba.
-3. Dùng thư mục mẫu và hai đĩa ảo riêng để thử sao lưu. Mở lại từng tệp quan trọng và thử khôi phục sang thư mục mới. Thư mục INCOMPLETE hoặc tệp .partial không phải kết quả hợp lệ.
-4. Nếu thử DISM, dùng máy ảo đã snapshot, thư mục mẫu KAW-LAB-... và đĩa ảo ngoài hệ thống. Chức năng cần quản trị viên nhưng không tự nâng quyền. Chỉ bung WIM tạo trong cùng phiên, không định dạng hay tạo boot.
+GitHub Actions build .NET 10 Windows x64 self-contained; chạy hai bộ self-test PRO 2.0 và 3.0, kiểm tra điều kiện đường dẫn/ổ đĩa, SHA-256, đối số, URL, fixture tạo riêng và các rào chắn logic. Run #8: **Success**. Artifact lưu 14 ngày theo workflow. Có cảnh báo biên dịch tên phương thức Parent trùng tên thuộc tính Control.Parent; build vẫn thành công.
 
-## Build và kiểm thử tự động
-Ứng dụng Windows x64 dùng .NET SDK 10.
+Self-test không gọi Setup, WBAdmin, DISM capture/apply, format, thay đổi BCD hay khởi động lại. Chưa có kiểm thử tích hợp tạo và phục hồi ảnh hệ thống trong máy ảo; không coi đây là bản đã chứng nhận phục hồi Windows hoàn chỉnh. Không có thao tác cài Windows, format hoặc chỉnh phân vùng trên máy thật trong quá trình phát triển.
+
+## Build từ mã nguồn
 
 ```powershell
-dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-$p = Start-Process -FilePath (Resolve-Path publish/KhanhAutoWin.exe).Path -ArgumentList '--self-test' -PassThru -Wait
-if ($p.ExitCode -ne 0) { throw 'Self-test failed' }
-Get-FileHash publish/KhanhAutoWin.exe -Algorithm SHA256
+dotnet publish KhanhAutoWin.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
 ```
 
-CI #5: build và self-test thành công. Bài kiểm thử dùng tệp mẫu trong thư mục tạm: chặn host ngoài Microsoft, kiểm tra SHA-256, sao chép, chặn ghi đè/đường dẫn thoát, manifest và phát hiện sửa nội dung. Không chạy tải ISO nhiều GB, DISM thật, phân vùng hay kiểm thử phục hồi hệ điều hành.
-
-## Giới hạn quan trọng
-- Không tự chọn ISO/phiên bản từ Microsoft; người dùng cần chọn liên kết và checksum chính hãng.
-- Sao lưu tệp thường, **không phải** snapshot/backup hệ thống: không giữ ACL, tệp mã hóa EFS, junction, ứng dụng, thư mục rỗng hay partition boot. Có thể dừng nếu tệp bị khóa hoặc không xác định được đĩa vật lý.
-- WIM thử nghiệm là ảnh thư mục dữ liệu, không phải ghost Windows đầy đủ. Không format, không thay đổi BCD/boot, không cài Windows tự động, không bung vào phân vùng đang sử dụng.
-- Chưa phát hành Release chính thức hay ký số. Không dùng trên máy cơ quan/máy chứa dữ liệu thật nếu chưa đánh giá, kiểm thử và có bản sao lưu đã phục hồi thử.
-
-Microsoft hướng dẫn [tạo và áp dụng ảnh WIM](https://learn.microsoft.com/windows-hardware/manufacture/desktop/capture-and-apply-windows-using-a-single-wim) với môi trường WinPE và chuẩn bị phân vùng. Đó là giai đoạn tiếp theo, phải kiểm thử trong máy ảo và xác nhận đúng ổ đích. Dự án độc lập, không liên kết chính thức với Microsoft.
+Mã nguồn 2.0 được bảo toàn ở nhánh release/2.0-preview; nhánh main là 3.0 preview. Chỉ sử dụng Windows/phần mềm có giấy phép phù hợp.
